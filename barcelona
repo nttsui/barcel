@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+    Barcelona Trip Planner
+</title>
+
+
+<style>
+
+/* =========================================================
+   GLOBAL
+   ========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Arial,
+        sans-serif;
+}
+
+body {
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   MAP
+   ========================================================= */
+
+#map {
+    position: fixed;
+    inset: 0;
+}
+
+
+/* =========================================================
+   PLANNER PANEL
+   ========================================================= */
+
+#planner {
+
+    position: fixed;
+
+    top: 12px;
+    left: 12px;
+
+    width: 400px;
+
+    max-height: calc(100vh - 24px);
+
+    overflow-y: auto;
+
+    background: rgba(255,255,255,0.97);
+
+    border-radius: 14px;
+
+    padding: 18px;
+
+    z-index: 1000;
+
+    box-shadow:
+        0 5px 25px
+        rgba(0,0,0,0.30);
+
+}
+
+
+/* =========================================================
+   TITLE
+   ========================================================= */
+
+#title {
+
+    font-size: 23px;
+
+    font-weight: 800;
+
+    margin-bottom: 3px;
+
+}
+
+
+#subtitle {
+
+    color: #666;
+
+    font-size: 13px;
+
+    margin-bottom: 14px;
+
+}
+
+
+/* =========================================================
+   SEARCH
+   ========================================================= */
+
+#search {
+
+    width: 100%;
+
+    padding: 12px;
+
+    border-radius: 8px;
+
+    border:
+        1px solid #ccc;
+
+    font-size: 15px;
+
+    outline: none;
+
+}
+
+
+#search:focus {
+
+    border-color: #2563eb;
+
+}
+
+
+#results {
+
+    max-height: 180px;
+
+    overflow-y: auto;
+
+}
+
+
+.result {
+
+    padding: 10px;
+
+    border-bottom:
+        1px solid #eee;
+
+    cursor: pointer;
+
+}
+
+
+.result:hover {
+
+    background: #eef5ff;
+
+}
+
+
+/* =========================================================
+   SELECTED
+   ========================================================= */
+
+#selected {
+
+    margin-top: 8px;
+
+}
+
+
+.selected-box {
+
+    background: #fff7ed;
+
+    border-left:
+        4px solid #f97316;
+
+    border-radius: 6px;
+
+    padding: 10px;
+
+}
+
+
+/* =========================================================
+   DAY SELECTOR
+   ========================================================= */
+
+#day {
+
+    width: 100%;
+
+    padding: 11px;
+
+    margin-top: 9px;
+
+    border:
+        1px solid #ccc;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+}
+
+
+/* =========================================================
+   TRANSPORT SELECTOR
+   ========================================================= */
+
+#transport {
+
+    width: 100%;
+
+    padding: 11px;
+
+    margin-top: 8px;
+
+    border:
+        1px solid #ccc;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+}
+
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+.main-button {
+
+    width: 100%;
+
+    padding: 12px;
+
+    margin-top: 8px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    font-weight: 700;
+
+    font-size: 14px;
+
+}
+
+
+#add {
+
+    background: #2563eb;
+
+    color: white;
+
+}
+
+
+#routeButton {
+
+    background: #111827;
+
+    color: white;
+
+}
+
+
+#save {
+
+    background: #16a34a;
+
+    color: white;
+
+}
+
+
+#reset {
+
+    background: #dc2626;
+
+    color: white;
+
+}
+
+
+/* =========================================================
+   ROUTE STATUS
+   ========================================================= */
+
+#routeStatus {
+
+    margin-top: 10px;
+
+    padding: 10px;
+
+    background: #eff6ff;
+
+    border-radius: 7px;
+
+    font-size: 12px;
+
+    line-height: 1.5;
+
+}
+
+
+/* =========================================================
+   DAY CARDS
+   ========================================================= */
+
+.day-card {
+
+    margin-top: 18px;
+
+    padding-top: 12px;
+
+    border-top:
+        2px solid #ddd;
+
+}
+
+
+.day-title {
+
+    font-size: 18px;
+
+    font-weight: 800;
+
+}
+
+
+.day-total {
+
+    color: #666;
+
+    font-size: 12px;
+
+    margin-top: 3px;
+
+    margin-bottom: 8px;
+
+}
+
+
+/* =========================================================
+   STOPS
+   ========================================================= */
+
+.stop {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 8px;
+
+    margin-bottom: 5px;
+
+    background: #f5f5f5;
+
+    border-radius: 8px;
+
+}
+
+
+.number {
+
+    width: 25px;
+
+    font-weight: 800;
+
+}
+
+
+.stop-name {
+
+    flex: 1;
+
+    font-size: 13px;
+
+}
+
+
+.stop-time {
+
+    font-size: 11px;
+
+    color: #777;
+
+}
+
+
+.small {
+
+    padding: 5px 7px;
+
+    border: none;
+
+    border-radius: 5px;
+
+    cursor: pointer;
+
+}
+
+
+.remove {
+
+    background: #fee2e2;
+
+    color: #b91c1c;
+
+}
+
+
+.navigate {
+
+    background: #dbeafe;
+
+    color: #1d4ed8;
+
+}
+
+
+.clear {
+
+    width: 100%;
+
+    padding: 8px;
+
+    margin-top: 4px;
+
+    border: none;
+
+    border-radius: 6px;
+
+    cursor: pointer;
+
+}
+
+
+/* =========================================================
+   INSTRUCTIONS
+   ========================================================= */
+
+.instructions {
+
+    margin-top: 15px;
+
+    padding: 11px;
+
+    background: #f0fdf4;
+
+    border-radius: 8px;
+
+    font-size: 12px;
+
+    line-height: 1.55;
+
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    #planner {
+
+        top: auto;
+
+        bottom: 0;
+
+        left: 0;
+
+        width: 100%;
+
+        max-height: 52vh;
+
+        border-radius:
+            18px 18px 0 0;
+
+        padding: 14px;
+
+    }
+
+
+    #title {
+
+        font-size: 20px;
+
+    }
+
+
+    #subtitle {
+
+        font-size: 12px;
+
+    }
+
+
+    #results {
+
+        max-height: 130px;
+
+    }
+
+
+    .day-card {
+
+        margin-top: 12px;
+
+    }
+
+}
+
+
+/* =========================================================
+   GOOGLE MAPS INFO WINDOW
+   ========================================================= */
+
+.info-window {
+
+    max-width: 240px;
+
+    font-family: Arial;
+
+}
+
+
+.info-window h3 {
+
+    margin:
+        0 0 6px 0;
+
+}
+
+
+.info-window p {
+
+    margin:
+        5px 0;
+
+}
+
+
+.info-window button {
+
+    border: none;
+
+    padding: 8px 10px;
+
+    border-radius: 6px;
+
+    cursor: pointer;
+
+    background: #2563eb;
+
+    color: white;
+
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- ======================================================
+     MAP
+     ====================================================== -->
+
+<div id="map"></div>
+
+
+<!-- ======================================================
+     PLANNER
+     ====================================================== -->
+
+<div id="planner">
+
+
+    <div id="title">
+        🇪🇸 Barcelona Trip Planner
+    </div>
+
+
+    <div id="subtitle">
+        Build your 5-day Barcelona itinerary.
+    </div>
+
+
+    <!-- SEARCH -->
+
+    <input
+        id="search"
+        type="text"
+        placeholder="🔎 Search locations..."
+        oninput="searchLocations()"
+    >
+
+
+    <div id="results"></div>
+
+
+    <!-- SELECTED LOCATION -->
+
+    <div id="selected"></div>
+
+
+    <!-- DAY -->
+
+    <select id="day">
+
+        <option value="0">
+            Day 1
+        </option>
+
+        <option value="1">
+            Day 2
+        </option>
+
+        <option value="2">
+            Day 3
+        </option>
+
+        <option value="3">
+            Day 4
+        </option>
+
+        <option value="4">
+            Day 5
+        </option>
+
+    </select>
+
+
+    <!-- TRANSPORT -->
+
+    <select id="transport">
+
+        <option value="TRANSIT">
+            🚌 🚇 🚋 Transit
+        </option>
+
+        <option value="WALKING">
+            🚶 Walking
+        </option>
+
+        <option value="DRIVING">
+            🚗 Driving
+        </option>
+
+    </select>
+
+
+    <!-- ADD -->
+
+    <button
+        id="add"
+        class="main-button"
+        onclick="addLocation()"
+    >
+
+        ➕ Add to Selected Day
+
+    </button>
+
+
+    <!-- ROUTE -->
+
+    <button
+        id="routeButton"
+        class="main-button"
+        onclick="calculateAllRoutes()"
+    >
+
+        🗺️ Calculate Google Maps Route
+
+    </button>
+
+
+    <!-- ROUTE STATUS -->
+
+    <div id="routeStatus">
+
+        Select locations and click
+        <b>Calculate Google Maps Route</b>.
+
+    </div>
+
+
+    <!-- PLANS -->
+
+    <div id="plans"></div>
+
+
+    <!-- SAVE -->
+
+    <button
+        id="save"
+        class="main-button"
+        onclick="savePlan()"
+    >
+
+        💾 Save Itinerary
+
+    </button>
+
+
+    <!-- RESET -->
+
+    <button
+        id="reset"
+        class="main-button"
+        onclick="resetPlan()"
+    >
+
+        🔄 Reset Itinerary
+
+    </button>
+
+
+    <!-- INSTRUCTIONS -->
+
+    <div class="instructions">
+
+        <b>How to use</b>
+
+        <br><br>
+
+        1. Search for a location.
+
+        <br>
+
+        2. Click the location.
+
+        <br>
+
+        3. Select Day 1–5.
+
+        <br>
+
+        4. Select walking, driving or transit.
+
+        <br>
+
+        5. Add the location.
+
+        <br>
+
+        6. Reorder your stops.
+
+        <br>
+
+        7. Click
+        <b>Calculate Google Maps Route</b>.
+
+        <br><br>
+
+        For transit, Google can return
+        available public transportation such as
+        buses, subway/metro and rail.
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   LOCATION DATABASE
+   ========================================================= */
+
+const locations = [
+
+    {
+        name: "Sagrada Familia",
+        lat: 41.4036,
+        lon: 2.1744,
+        time: 120,
+        description:
+            "Gaudi's famous unfinished basilica and one of Barcelona's most iconic landmarks.",
+        photo_search:
+            "Sagrada Familia Barcelona"
+    },
+
+    {
+        name: "Park Guell",
+        lat: 41.4145,
+        lon: 2.1527,
+        time: 120,
+        description:
+            "Gaudi's famous park featuring colorful mosaics and panoramic views.",
+        photo_search:
+            "Park Guell Barcelona"
+    },
+
+    {
+        name: "Casa Batllo",
+        lat: 41.3917,
+        lon: 2.1649,
+        time: 90,
+        description:
+            "One of Gaudi's most famous residential buildings.",
+        photo_search:
+            "Casa Batllo Barcelona"
+    },
+
+    {
+        name: "Casa Mila / La Pedrera",
+        lat: 41.3954,
+        lon: 2.1619,
+        time: 90,
+        description:
+            "Gaudi's famous apartment building with its unique facade and rooftop.",
+        photo_search:
+            "Casa Mila La Pedrera Barcelona"
+    },
+
+    {
+        name: "Casa Vicens",
+        lat: 41.4034,
+        lon: 2.1506,
+        time: 60,
+        description:
+            "Gaudi's first major architectural project.",
+        photo_search:
+            "Casa Vicens Barcelona"
+    },
+
+    {
+        name: "Casa de les Punxes",
+        lat: 41.3970,
+        lon: 2.1615,
+        time: 60,
+        description:
+            "Striking Catalan modernist building with distinctive pointed towers.",
+        photo_search:
+            "Casa de les Punxes Barcelona"
+    },
+
+    {
+        name: "Hospital de Sant Pau",
+        lat: 41.4134,
+        lon: 2.1741,
+        time: 75,
+        description:
+            "UNESCO-listed Catalan modernist complex.",
+        photo_search:
+            "Hospital de Sant Pau Barcelona"
+    },
+
+
+    /* GOTHIC QUARTER */
+
+    {
+        name: "Barcelona Cathedral",
+        lat: 41.3839,
+        lon: 2.1762,
+        time: 45,
+        description:
+            "Historic Gothic cathedral in the heart of Barcelona's Gothic Quarter.",
+        photo_search:
+            "Barcelona Cathedral"
+    },
+
+    {
+        name: "Gothic Quarter",
+        lat: 41.3826,
+        lon: 2.1774,
+        time: 90,
+        description:
+            "Explore medieval streets, plazas and historic buildings.",
+        photo_search:
+            "Barcelona Gothic Quarter"
+    },
+
+    {
+        name: "Santa Maria del Mar",
+        lat: 41.3839,
+        lon: 2.1820,
+        time: 45,
+        description:
+            "Beautiful 14th-century Gothic basilica in El Born.",
+        photo_search:
+            "Santa Maria del Mar Barcelona"
+    },
+
+    {
+        name: "Picasso Museum",
+        lat: 41.3853,
+        lon: 2.1809,
+        time: 90,
+        description:
+            "Museum containing an extensive collection of Picasso's early works.",
+        photo_search:
+            "Picasso Museum Barcelona"
+    },
+
+    {
+        name: "Palau de la Musica Catalana",
+        lat: 41.3876,
+        lon: 2.1750,
+        time: 60,
+        description:
+            "Beautiful Catalan modernist concert hall.",
+        photo_search:
+            "Palau de la Musica Catalana Barcelona"
+    },
+
+    {
+        name: "Arc de Triomf",
+        lat: 41.3910,
+        lon: 2.1809,
+        time: 30,
+        description:
+            "Barcelona's famous red-brick triumphal arch.",
+        photo_search:
+            "Arc de Triomf Barcelona"
+    },
+
+    {
+        name: "Parc de la Ciutadella",
+        lat: 41.3884,
+        lon: 2.1878,
+        time: 60,
+        description:
+            "Large central park with gardens and the Cascada Monumental.",
+        photo_search:
+            "Parc de la Ciutadella Barcelona"
+    },
+
+
+    /* RAMBLA */
+
+    {
+        name: "La Rambla",
+        lat: 41.3809,
+        lon: 2.1734,
+        time: 45,
+        description:
+            "Barcelona's famous tree-lined boulevard.",
+        photo_search:
+            "La Rambla Barcelona"
+    },
+
+    {
+        name: "La Boqueria",
+        lat: 41.3817,
+        lon: 2.1719,
+        time: 45,
+        description:
+            "Famous food market just off La Rambla.",
+        photo_search:
+            "La Boqueria Barcelona"
+    },
+
+    {
+        name: "Placa Reial",
+        lat: 41.3800,
+        lon: 2.1750,
+        time: 30,
+        description:
+            "Beautiful historic square just off La Rambla.",
+        photo_search:
+            "Placa Reial Barcelona"
+    },
+
+    {
+        name: "Palau Guell",
+        lat: 41.3789,
+        lon: 2.1740,
+        time: 60,
+        description:
+            "Early Gaudi mansion near La Rambla.",
+        photo_search:
+            "Palau Guell Barcelona"
+    },
+
+
+    /* WATERFRONT */
+
+    {
+        name: "Port Vell",
+        lat: 41.3758,
+        lon: 2.1840,
+        time: 60,
+        description:
+            "Barcelona's historic waterfront and marina.",
+        photo_search:
+            "Port Vell Barcelona"
+    },
+
+    {
+        name: "Barceloneta Beach",
+        lat: 41.3780,
+        lon: 2.1925,
+        time: 120,
+        description:
+            "Barcelona's famous urban beach.",
+        photo_search:
+            "Barceloneta Beach Barcelona"
+    },
+
+    {
+        name: "Port Olimpic",
+        lat: 41.3870,
+        lon: 2.1960,
+        time: 60,
+        description:
+            "Waterfront district built for the 1992 Olympics.",
+        photo_search:
+            "Port Olimpic Barcelona"
+    },
+
+
+    /* MONTJUIC */
+
+    {
+        name: "Placa d'Espanya",
+        lat: 41.3750,
+        lon: 2.1490,
+        time: 45,
+        description:
+            "Major Barcelona plaza and gateway to Montjuic.",
+        photo_search:
+            "Placa Espanya Barcelona"
+    },
+
+    {
+        name: "MNAC / Palau Nacional",
+        lat: 41.3689,
+        lon: 2.1536,
+        time: 90,
+        description:
+            "National Art Museum of Catalonia.",
+        photo_search:
+            "MNAC Barcelona Palau Nacional"
+    },
+
+    {
+        name: "Montjuic Gardens",
+        lat: 41.3685,
+        lon: 2.1615,
+        time: 60,
+        description:
+            "Gardens and viewpoints across Montjuic.",
+        photo_search:
+            "Montjuic gardens Barcelona"
+    },
+
+    {
+        name: "Montjuic Castle",
+        lat: 41.3647,
+        lon: 2.1634,
+        time: 90,
+        description:
+            "Historic castle with views of Barcelona and the harbor.",
+        photo_search:
+            "Montjuic Castle Barcelona"
+    },
+
+    {
+        name: "Magic Fountain of Montjuic",
+        lat: 41.3712,
+        lon: 2.1518,
+        time: 45,
+        description:
+            "Famous Montjuic fountain known for water, light and music shows when operating.",
+        photo_search:
+            "Magic Fountain Montjuic Barcelona"
+    },
+
+
+    /* VIEWPOINTS */
+
+    {
+        name: "Bunkers del Carmel",
+        lat: 41.4165,
+        lon: 2.1617,
+        time: 60,
+        description:
+            "Former wartime site with one of Barcelona's most famous panoramic views.",
+        photo_search:
+            "Bunkers del Carmel Barcelona"
+    },
+
+    {
+        name: "Tibidabo",
+        lat: 41.4225,
+        lon: 2.1191,
+        time: 180,
+        description:
+            "Mountain overlooking Barcelona with spectacular views.",
+        photo_search:
+            "Tibidabo Barcelona"
+    },
+
+    {
+        name: "Temple of the Sacred Heart",
+        lat: 41.4230,
+        lon: 2.1200,
+        time: 60,
+        description:
+            "Striking church at the summit of Tibidabo.",
+        photo_search:
+            "Temple Sacred Heart Tibidabo Barcelona"
+    },
+
+
+    /* DAY TRIP */
+
+    {
+        name: "Montserrat",
+        lat: 41.5937,
+        lon: 1.8370,
+        time: 360,
+        description:
+            "Mountain monastery outside Barcelona.",
+        photo_search:
+            "Montserrat Spain"
+    },
+
+
+    /* MNAC */
+
+    {
+        name:
+            "Museu Nacional d'Art de Catalunya",
+
+        lat:
+            41.3684399,
+
+        lon:
+            2.1509951,
+
+        time:
+            90,
+
+        description:
+            "Palatial, hilltop museum for 11th- to 20th-century Catalan art plus an important Romanesque collection.",
+
+        photo_search:
+            "Museu Nacional d'Art de Catalunya"
+    }
+
+];
+
+
+/* =========================================================
+   VARIABLES
+   ========================================================= */
+
+let map;
+
+let selectedLocation = null;
+
+let selectedMarker = null;
+
+let itineraryMarkers = [];
+
+let routePolylines = [];
+
+let tripPlan = [
+    [],
+    [],
+    [],
+    [],
+    []
+];
+
+
+const dayColors = [
+
+    "#ef4444",
+
+    "#3b82f6",
+
+    "#22c55e",
+
+    "#a855f7",
+
+    "#f97316"
+
+];
+
+
+/* =========================================================
+   GOOGLE MAP INITIALIZATION
+   ========================================================= */
+
+async function initMap() {
+
+    const {
+        Map
+    } = await google.maps.importLibrary("maps");
+
+
+    const {
+        AdvancedMarkerElement
+    } = await google.maps.importLibrary("marker");
+
+
+    map = new Map(
+        document.getElementById("map"),
+        {
+
+            center: {
+                lat: 41.3902,
+                lng: 2.1649
+            },
+
+            zoom: 13,
+
+            mapId:
+                "DEMO_MAP_ID",
+
+            mapTypeControl: false,
+
+            streetViewControl: false,
+
+            fullscreenControl: true
+
+        }
+    );
+
+
+    window.AdvancedMarkerElement =
+        AdvancedMarkerElement;
+
+
+    loadPlan();
+
+    renderPlans();
+
+}
+
+
+/* =========================================================
+   FORMAT TIME
+   ========================================================= */
+
+function formatTime(minutes) {
+
+    const hours =
+        Math.floor(
+            minutes / 60
+        );
+
+    const mins =
+        minutes % 60;
+
+
+    if (
+        hours > 0 &&
+        mins > 0
+    ) {
+
+        return (
+            hours +
+            " hr " +
+            mins +
+            " min"
+        );
+
+    }
+
+
+    if (hours > 0) {
+
+        return (
+            hours +
+            " hr"
+        );
+
+    }
+
+
+    return (
+        mins +
+        " min"
+    );
+
+}
+
+
+/* =========================================================
+   SEARCH
+   ========================================================= */
+
+function searchLocations() {
+
+    const query =
+        document
+        .getElementById("search")
+        .value
+        .toLowerCase()
+        .trim();
+
+
+    const results =
+        document
+        .getElementById("results");
+
+
+    results.innerHTML = "";
+
+
+    if (!query) {
+
+        return;
+
+    }
+
+
+    const matches =
+        locations.filter(
+            location =>
+                location.name
+                    .toLowerCase()
+                    .includes(query)
+        );
+
+
+    matches.forEach(
+        location => {
+
+            const div =
+                document.createElement(
+                    "div"
+                );
+
+
+            div.className =
+                "result";
+
+
+            div.innerHTML =
+
+                "<b>" +
+                location.name +
+                "</b><br>" +
+
+                "<span style='color:#777'>" +
+
+                formatTime(
+                    location.time
+                ) +
+
+                "</span>";
+
+
+            div.onclick =
+                () =>
+                    selectLocation(
+                        location
+                    );
+
+
+            results.appendChild(
+                div
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   SELECT LOCATION
+   ========================================================= */
+
+function selectLocation(location) {
+
+    selectedLocation =
+        location;
+
+
+    document
+        .getElementById("search")
+        .value =
+        location.name;
+
+
+    document
+        .getElementById("results")
+        .innerHTML = "";
+
+
+    document
+        .getElementById("selected")
+        .innerHTML =
+
+        "<div class='selected-box'>" +
+
+        "<b>📍 Selected:</b><br>" +
+
+        location.name +
+
+        "<br>" +
+
+        "<span style='color:#777'>" +
+
+        formatTime(
+            location.time
+        ) +
+
+        "</span>" +
+
+        "</div>";
+
+
+    if (selectedMarker) {
+
+        selectedMarker.map = null;
+
+    }
+
+
+    const content =
+        document.createElement(
+            "div"
+        );
+
+
+    content.innerHTML =
+
+        "<div class='info-window'>" +
+
+        "<h3>" +
+        location.name +
+        "</h3>" +
+
+        "<p>" +
+        location.description +
+        "</p>" +
+
+        "<p><b>Suggested visit:</b> " +
+
+        formatTime(
+            location.time
+        ) +
+
+        "</p>" +
+
+        "<p>" +
+
+        "<a href='https://www.google.com/search?tbm=isch&q=" +
+
+        encodeURIComponent(
+            location.photo_search
+        ) +
+
+        "' target='_blank'>" +
+
+        "📸 View Photos" +
+
+        "</a>" +
+
+        "</p>" +
+
+        "</div>";
+
+
+    selectedMarker =
+        new AdvancedMarkerElement({
+
+            map: map,
+
+            position: {
+                lat: location.lat,
+                lng: location.lon
+            },
+
+            title:
+                location.name,
+
+            content:
+                content
+
+        });
+
+
+    map.setCenter({
+
+        lat:
+            location.lat,
+
+        lng:
+            location.lon
+
+    });
+
+
+    map.setZoom(16);
+
+}
+
+
+/* =========================================================
+   ADD LOCATION
+   ========================================================= */
+
+function addLocation() {
+
+    if (!selectedLocation) {
+
+        alert(
+            "First search for a location and click it."
+        );
+
+        return;
+
+    }
+
+
+    const day =
+        parseInt(
+            document
+            .getElementById("day")
+            .value
+        );
+
+
+    const exists =
+        tripPlan[day].some(
+            location =>
+                location.name ===
+                selectedLocation.name
+        );
+
+
+    if (exists) {
+
+        alert(
+            selectedLocation.name +
+            " is already on Day " +
+            (day + 1)
+        );
+
+        return;
+
+    }
+
+
+    tripPlan[day].push(
+        selectedLocation
+    );
+
+
+    selectedLocation = null;
+
+
+    document
+        .getElementById("selected")
+        .innerHTML = "";
+
+
+    document
+        .getElementById("search")
+        .value = "";
+
+
+    if (selectedMarker) {
+
+        selectedMarker.map = null;
+
+        selectedMarker = null;
+
+    }
+
+
+    renderPlans();
+
+    updateMapMarkers();
+
+}
+
+
+/* =========================================================
+   RENDER PLANS
+   ========================================================= */
+
+function renderPlans() {
+
+    const container =
+        document
+        .getElementById("plans");
+
+
+    container.innerHTML = "";
+
+
+    tripPlan.forEach(
+        (dayLocations, dayIndex) => {
+
+            const card =
+                document.createElement(
+                    "div"
+                );
+
+
+            card.className =
+                "day-card";
+
+
+            let total = 0;
+
+
+            dayLocations.forEach(
+                location => {
+
+                    total +=
+                        location.time;
+
+                }
+            );
+
+
+            let html =
+
+                "<div class='day-title'>" +
+
+                "Day " +
+                (dayIndex + 1) +
+
+                "</div>" +
+
+                "<div class='day-total'>" +
+
+                dayLocations.length +
+
+                " stops • " +
+
+                formatTime(total) +
+
+                "</div>";
+
+
+            dayLocations.forEach(
+                (location, index) => {
+
+                    html +=
+
+                        "<div class='stop'>" +
+
+                        "<div class='number'>" +
+
+                        (index + 1) +
+
+                        "</div>" +
+
+                        "<div class='stop-name'>" +
+
+                        location.name +
+
+                        "<br>" +
+
+                        "<span class='stop-time'>" +
+
+                        formatTime(
+                            location.time
+                        ) +
+
+                        "</span>" +
+
+                        "</div>" +
+
+
+                        "<button " +
+
+                        "class='small' " +
+
+                        "onclick='moveUp(" +
+
+                        dayIndex +
+
+                        "," +
+
+                        index +
+
+                        ")'>" +
+
+                        "↑" +
+
+                        "</button>" +
+
+
+                        "<button " +
+
+                        "class='small' " +
+
+                        "onclick='moveDown(" +
+
+                        dayIndex +
+
+                        "," +
+
+                        index +
+
+                        ")'>" +
+
+                        "↓" +
+
+                        "</button>" +
+
+
+                        "<button " +
+
+                        "class='small navigate' " +
+
+                        "onclick='navigateTo(" +
+
+                        dayIndex +
+
+                        "," +
+
+                        index +
+
+                        ")'>" +
+
+                        "↗" +
+
+                        "</button>" +
+
+
+                        "<button " +
+
+                        "class='small remove' " +
+
+                        "onclick='removeLocation(" +
+
+                        dayIndex +
+
+                        "," +
+
+                        index +
+
+                        ")'>" +
+
+                        "✕" +
+
+                        "</button>" +
+
+
+                        "</div>";
+
+                }
+            );
+
+
+            html +=
+
+                "<button " +
+
+                "class='clear' " +
+
+                "onclick='clearDay(" +
+
+                dayIndex +
+
+                ")'>" +
+
+                "Clear Day " +
+
+                (dayIndex + 1) +
+
+                "</button>";
+
+
+            card.innerHTML =
+                html;
+
+
+            container.appendChild(
+                card
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   MOVE UP
+   ========================================================= */
+
+function moveUp(day, index) {
+
+    if (index <= 0) {
+
+        return;
+
+    }
+
+
+    const temp =
+        tripPlan[day][index - 1];
+
+
+    tripPlan[day][index - 1] =
+        tripPlan[day][index];
+
+
+    tripPlan[day][index] =
+        temp;
+
+
+    renderPlans();
+
+    updateMapMarkers();
+
+}
+
+
+/* =========================================================
+   MOVE DOWN
+   ========================================================= */
+
+function moveDown(day, index) {
+
+    if (
+        index >=
+        tripPlan[day].length - 1
+    ) {
+
+        return;
+
+    }
+
+
+    const temp =
+        tripPlan[day][index + 1];
+
+
+    tripPlan[day][index + 1] =
+        tripPlan[day][index];
+
+
+    tripPlan[day][index] =
+        temp;
+
+
+    renderPlans();
+
+    updateMapMarkers();
+
+}
+
+
+/* =========================================================
+   REMOVE
+   ========================================================= */
+
+function removeLocation(day, index) {
+
+    tripPlan[day].splice(
+        index,
+        1
+    );
+
+
+    renderPlans();
+
+    updateMapMarkers();
+
+}
+
+
+/* =========================================================
+   CLEAR DAY
+   ========================================================= */
+
+function clearDay(day) {
+
+    if (
+        !confirm(
+            "Clear Day " +
+            (day + 1) +
+            "?"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    tripPlan[day] = [];
+
+
+    renderPlans();
+
+    updateMapMarkers();
+
+}
+
+
+/* =========================================================
+   NUMBERED MARKER
+   ========================================================= */
+
+function createMarkerContent(
+    number,
+    color
+) {
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+
+    div.style.width =
+        "38px";
+
+    div.style.height =
+        "38px";
+
+    div.style.borderRadius =
+        "50%";
+
+    div.style.background =
+        color;
+
+    div.style.border =
+        "3px solid white";
+
+    div.style.boxShadow =
+        "0 3px 8px rgba(0,0,0,0.5)";
+
+    div.style.display =
+        "flex";
+
+    div.style.alignItems =
+        "center";
+
+    div.style.justifyContent =
+        "center";
+
+    div.style.color =
+        "white";
+
+    div.style.fontWeight =
+        "800";
+
+    div.style.fontSize =
+        "15px";
+
+    div.innerText =
+        number;
+
+
+    return div;
+
+}
+
+
+/* =========================================================
+   UPDATE MARKERS
+   ========================================================= */
+
+function updateMapMarkers() {
+
+    itineraryMarkers.forEach(
+        marker => {
+
+            marker.map = null;
+
+        }
+    );
+
+
+    itineraryMarkers = [];
+
+
+    tripPlan.forEach(
+        (dayLocations, dayIndex) => {
+
+            dayLocations.forEach(
+                (location, stopIndex) => {
+
+                    const marker =
+                        new AdvancedMarkerElement({
+
+                            map: map,
+
+                            position: {
+
+                                lat:
+                                    location.lat,
+
+                                lng:
+                                    location.lon
+
+                            },
+
+                            title:
+                                location.name,
+
+                            content:
+                                createMarkerContent(
+
+                                    stopIndex + 1,
+
+                                    dayColors[
+                                        dayIndex
+                                    ]
+
+                                )
+
+                        });
+
+
+                    itineraryMarkers.push(
+                        marker
+                    );
+
+                }
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   CLEAR ROUTES
+   ========================================================= */
+
+function clearRoutes() {
+
+    routePolylines.forEach(
+        polyline => {
+
+            polyline.setMap(null);
+
+        }
+    );
+
+
+    routePolylines = [];
+
+}
+
+
+/* =========================================================
+   CALCULATE ROUTES
+   ========================================================= */
+
+async function calculateAllRoutes() {
+
+    clearRoutes();
+
+
+    const transport =
+        document
+        .getElementById("transport")
+        .value;
+
+
+    const status =
+        document
+        .getElementById("routeStatus");
+
+
+    status.innerHTML =
+        "⏳ Calculating Google Maps routes...";
+
+
+    try {
+
+        const {
+            Route
+        } =
+            await google.maps.importLibrary(
+                "routes"
+            );
+
+
+        let totalMinutes = 0;
+
+        let routeCount = 0;
+
+
+        for (
+            let dayIndex = 0;
+            dayIndex < tripPlan.length;
+            dayIndex++
+        ) {
+
+            const dayLocations =
+                tripPlan[dayIndex];
+
+
+            if (
+                dayLocations.length < 2
+            ) {
+
+                continue;
+
+            }
+
+
+            for (
+                let i = 0;
+                i <
+                dayLocations.length - 1;
+                i++
+            ) {
+
+                const origin =
+                    dayLocations[i];
+
+
+                const destination =
+                    dayLocations[i + 1];
+
+
+                const request = {
+
+                    origin: {
+
+                        lat:
+                            origin.lat,
+
+                        lng:
+                            origin.lon
+
+                    },
+
+                    destination: {
+
+                        lat:
+                            destination.lat,
+
+                        lng:
+                            destination.lon
+
+                    },
+
+                    travelMode:
+                        transport,
+
+                    fields: [
+
+                        "path",
+
+                        "durationMillis",
+
+                        "localizedValues",
+
+                        "legs"
+
+                    ]
+
+                };
+
+
+                if (
+                    transport ===
+                    "TRANSIT"
+                ) {
+
+                    request.departureTime =
+                        new Date();
+
+
+                    request.transitPreference = {
+
+                        allowedTransitModes: [
+
+                            "BUS",
+
+                            "SUBWAY",
+
+                            "TRAIN",
+
+                            "LIGHT_RAIL",
+
+                            "RAIL"
+
+                        ],
+
+                        routingPreference:
+                            "FEWER_TRANSFERS"
+
+                    };
+
+                }
+
+
+                if (
+                    transport ===
+                    "DRIVING"
+                ) {
+
+                    request.routingPreference =
+                        "TRAFFIC_AWARE_OPTIMAL";
+
+                }
+
+
+                const result =
+                    await Route.computeRoutes(
+                        request
+                    );
+
+
+                if (
+                    !result.routes ||
+                    result.routes.length === 0
+                ) {
+
+                    continue;
+
+                }
+
+
+                const route =
+                    result.routes[0];
+
+
+                const polylines =
+                    route.createPolylines();
+
+
+                polylines.forEach(
+                    polyline => {
+
+                        polyline.setOptions({
+
+                            strokeColor:
+                                dayColors[
+                                    dayIndex
+                                ],
+
+                            strokeWeight:
+                                6,
+
+                            strokeOpacity:
+                                0.85
+
+                        });
+
+
+                        polyline.setMap(
+                            map
+                        );
+
+
+                        routePolylines.push(
+                            polyline
+                        );
+
+                    }
+                );
+
+
+                if (
+                    route.durationMillis
+                ) {
+
+                    totalMinutes +=
+                        Math.round(
+                            route.durationMillis /
+                            60000
+                        );
+
+                }
+
+
+                routeCount++;
+
+            }
+
+        }
+
+
+        if (routeCount === 0) {
+
+            status.innerHTML =
+                "⚠️ No route could be calculated. Make sure your days have at least two stops.";
+
+            return;
+
+        }
+
+
+        status.innerHTML =
+
+            "✅ <b>" +
+
+            routeCount +
+
+            "</b> route segments calculated." +
+
+            "<br><br>" +
+
+            "Estimated travel time: <b>" +
+
+            formatTime(
+                totalMinutes
+            ) +
+
+            "</b>" +
+
+            "<br><br>" +
+
+            transportLabel(
+                transport
+            );
+
+    }
+
+    catch(error) {
+
+        console.error(error);
+
+
+        status.innerHTML =
+
+            "❌ Route calculation failed." +
+
+            "<br><br>" +
+
+            error.message +
+
+            "<br><br>" +
+
+            "Check your Google Maps API key and make sure the Maps JavaScript API and Routes API are enabled.";
+
+    }
+
+}
+
+
+/* =========================================================
+   TRANSPORT LABEL
+   ========================================================= */
+
+function transportLabel(mode) {
+
+    if (
+        mode ===
+        "TRANSIT"
+    ) {
+
+        return (
+            "🚌 🚇 🚋 Transit route"
+        );
+
+    }
+
+
+    if (
+        mode ===
+        "WALKING"
+    ) {
+
+        return (
+            "🚶 Walking route"
+        );
+
+    }
+
+
+    if (
+        mode ===
+        "DRIVING"
+    ) {
+
+        return (
+            "🚗 Driving route"
+        );
+
+    }
+
+
+    return mode;
+
+}
+
+
+/* =========================================================
+   GOOGLE MAPS NAVIGATION
+   ========================================================= */
+
+function navigateTo(
+    day,
+    index
+) {
+
+    const location =
+        tripPlan[day][index];
+
+
+    const url =
+        "https://www.google.com/maps/dir/?api=1" +
+
+        "&destination=" +
+
+        encodeURIComponent(
+            location.lat +
+            "," +
+            location.lon
+        );
+
+
+    window.open(
+        url,
+        "_blank"
+    );
+
+}
+
+
+/* =========================================================
+   SAVE
+   ========================================================= */
+
+function savePlan() {
+
+    localStorage.setItem(
+
+        "barcelona_trip_plan",
+
+        JSON.stringify(
+            tripPlan
+        )
+
+    );
+
+
+    alert(
+        "✅ Itinerary saved on this device!"
+    );
+
+}
+
+
+/* =========================================================
+   LOAD
+   ========================================================= */
+
+function loadPlan() {
+
+    const saved =
+        localStorage.getItem(
+            "barcelona_trip_plan"
+        );
+
+
+    if (!saved) {
+
+        return;
+
+    }
+
+
+    try {
+
+        tripPlan =
+            JSON.parse(saved);
+
+    }
+
+    catch(error) {
+
+        console.error(
+            "Could not load saved itinerary.",
+            error
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   RESET
+   ========================================================= */
+
+function resetPlan() {
+
+    if (
+        !confirm(
+            "Erase your entire itinerary?"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    tripPlan = [
+
+        [],
+
+        [],
+
+        [],
+
+        [],
+
+        []
+
+    ];
+
+
+    localStorage.removeItem(
+        "barcelona_trip_plan"
+    );
+
+
+    clearRoutes();
+
+    renderPlans();
+
+    updateMapMarkers();
+
+
+    document
+        .getElementById("routeStatus")
+        .innerHTML =
+
+        "Itinerary reset.";
+
+}
+
+
+/* =========================================================
+   GOOGLE MAPS API
+   ========================================================= */
+
+</script>
+
+
+<script
+    async
+    src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&loading=async&callback=initMap"
+></script>
+
+
+</body>
+
+</html>
